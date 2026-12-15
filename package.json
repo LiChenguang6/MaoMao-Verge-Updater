@@ -1,0 +1,16 @@
+{
+  "name": "maomao-verge-updater",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Local redacted Clash/Mihomo subscription diagnostics",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "yaml": "^2.8.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
