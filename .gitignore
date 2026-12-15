@@ -1,0 +1,12 @@
+node_modules/
+*.log
+*.yaml
+*.yml
+*.dat
+*.asar
+*.exe
+*.zip
+reports/
+backups/
+.env*
+!package.json
