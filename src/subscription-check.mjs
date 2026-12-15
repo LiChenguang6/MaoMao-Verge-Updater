@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
-import { stdin, stdout, stderr, argv, env, exitCode } from 'node:process';
+import { stdin, stdout, stderr, argv, env } from 'node:process';
+import readline from 'node:readline/promises';
 import { inspectConfig, safeHttpResult } from './subscription-core.mjs';
 import { EnvHttpProxyAgent, fetch as undiciFetch } from 'undici';
 
@@ -11,9 +12,9 @@ if(ix>=0 && (!exportPath || exportPath.startsWith('--'))) {
   process.exitCode=2;
 } else {
   stdout.write('Paste HTTPS subscription URL and press Enter (not saved in report):\n');
-  const chunks=[];
-  for await (const c of stdin) { chunks.push(c); if(Buffer.concat(chunks).length>16384) break; }
-  const input=Buffer.concat(chunks).toString('utf8').trim().split(/\r?\n/)[0];
+  const rl=readline.createInterface({input:stdin,output:stdout});
+  const input=(await rl.question('URL: ')).trim();
+  rl.close();
   let report={stage:'url-validation',httpCode:null,responseKind:null,kind:null,compatible:0,total:0};
   try {
     const uri=new URL(input);
@@ -32,6 +33,7 @@ if(ix>=0 && (!exportPath || exportPath.startsWith('--'))) {
       if(contentLength>2*1024*1024) { report.stage='too-large'; }
       else {
         const body=await response.text();
+        if(body.length>2*1024*1024) throw new Error('RESPONSE_TOO_LARGE');
         const result=inspectConfig(body);
         Object.assign(report,result);
         report.stage='content-analysis';
